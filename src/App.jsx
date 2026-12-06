@@ -1,3 +1,4 @@
+import shuffle from './utils/shuffle.js'
 import {useState, useEffect} from 'react'
 import Card from './components/Card.jsx'
 import './App.css';
@@ -42,10 +43,12 @@ function App(){
     }
     fetchPokemon();
   }, []);
- 
   if (error) {
     return <h2>Error: {error}</h2>;
   }
+function handleShuffle(){
+  setCards((cards)=> shuffle(cards))
+}
 return(
   <div className="app">
     <header>
@@ -66,7 +69,7 @@ return(
         <Card 
         key={pokemon.id}
         pokemon={pokemon}
-        onClick={()=> console.log(pokemon.name)}
+        onClick={handleShuffle}
         />
       ))}
       </div>
