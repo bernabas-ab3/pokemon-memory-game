@@ -10,6 +10,11 @@ function getRandomIds(count, max = 1025) {
   }
   return Array.from(ids);
 }
+const difficultyLevels = {
+  easy: 6,
+  medium: 8,
+  hard: 12 
+}
 function App(){
   const [cards, setCards] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -18,11 +23,14 @@ function App(){
   const [score, setScore] = useState(0)
   const [bestScore, setBestScore]= useState(Number(localStorage.getItem("bestScore")) || 0)
   const [gameStatus, setGameStatus]= useState("playing")
+  const [difficulty, setDifficulty] = useState("easy")
+
+const cardCount = difficultyLevels[difficulty]
   useEffect(() => {
     async function fetchPokemon() {
       setIsLoading(true);
       try {
-        const ids = getRandomIds(4)
+        const ids = getRandomIds(cardCount)
         const promises = ids.map(async (id) => {
           const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`
           );
@@ -45,7 +53,7 @@ function App(){
       }
     }
     fetchPokemon();
-  }, []);
+  }, [cardCount]);
   if (error) {
     return <h2>Error: {error}</h2>;
   }
@@ -79,6 +87,7 @@ if(updatedIds.length === cards.length){
 }
 handleShuffle()
 }
+
 return(
   <div className="app">
     <header>
@@ -90,9 +99,9 @@ return(
     </header>
     <main>
       <div className="level">
-        <button>Easy</button>
-        <button>Medium</button>
-        <button>Difficult</button>
+        <button onClick={()=> setDifficulty("easy")}>Easy</button>
+        <button onClick={()=> setDifficulty("medium")}>Medium</button>
+        <button onClick={()=> setDifficulty("hard")}>Hard</button>
       </div>
       <div className="card-grid">
       {cards.map((pokemon)=> (
