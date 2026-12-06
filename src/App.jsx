@@ -1,23 +1,51 @@
+import {useState, useEffect} from 'react'
 import Card from './components/Card.jsx'
 import './App.css';
-const pokemonList = [
-  {
-    id: 1,
-    name: "Bulbasaur",
-    image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png"
-  },
-  {
-    id: 2,
-    name: "Ivysaur",
-    image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/2.png"
-  },
-  {
-    id: 3,
-    name: "Venusaur",
-    image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/3.png"
+function getRandomIds(count, max = 1025) {
+  const ids = new Set();
+  while (ids.size < count) {
+    const randomId = Math.floor(Math.random() * max) + 1; 
+    ids.add(randomId);
   }
-];
+  return Array.from(ids);
+}
 function App(){
+  const [cards, setCards] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
+  
+  useEffect(() => {
+    async function fetchPokemon() {
+      setIsLoading(true);
+      try {
+        const ids = getRandomIds(12)
+        const promises = ids.map(async (id) => {
+          const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`
+          );
+          if (!response.ok) {
+            throw new Error(`Failed to fetch pokemon ${id}`);
+          }
+          const data = await response.json();
+          return {
+            id: data.id,
+            name: data.name,
+            image: data.sprites.other['official-artwork'].front_default
+          };
+        });
+        const pokemon = await Promise.all(promises);
+        setCards(pokemon);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchPokemon();
+  }, []);
+ 
+  if (error) {
+    return <h2>Error: {error}</h2>;
+  }
 return(
   <div className="app">
     <header>
@@ -34,7 +62,7 @@ return(
         <button>Difficult</button>
       </div>
       <div className="card-grid">
-      {pokemonList.map((pokemon)=> (
+      {cards.map((pokemon)=> (
         <Card 
         key={pokemon.id}
         pokemon={pokemon}
