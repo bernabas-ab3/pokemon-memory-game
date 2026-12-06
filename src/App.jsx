@@ -14,12 +14,15 @@ function App(){
   const [cards, setCards] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
-  
+  const [clickedIds, setClickedIds] = useState([])
+  const [score, setScore] = useState(0)
+  const [bestScore, setBestScore]= useState(Number(localStorage.getItem("bestScore")) || 0)
+  const [gameStatus, setGameStatus]= useState("playing")
   useEffect(() => {
     async function fetchPokemon() {
       setIsLoading(true);
       try {
-        const ids = getRandomIds(12)
+        const ids = getRandomIds(4)
         const promises = ids.map(async (id) => {
           const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`
           );
@@ -49,13 +52,40 @@ function App(){
 function handleShuffle(){
   setCards((cards)=> shuffle(cards))
 }
+function resetGame(){
+  setScore(0)
+  setClickedIds([])
+  setGameStatus("playing")
+  setCards((currentCards)=> shuffle(currentCards))
+}
+function handleCardClick(id){
+if(gameStatus !== "playing") return
+if(clickedIds.includes(id)){
+  console.log("you lose")
+   resetGame();
+  return
+}
+const updatedIds = [...clickedIds, id]
+setClickedIds(updatedIds)
+const newScore = score + 1
+setScore(newScore) 
+if(newScore > bestScore){
+  setBestScore(newScore)
+  localStorage.setItem("bestScore", newScore)
+}
+if(updatedIds.length === cards.length){
+  setGameStatus("won")
+  console.log("you won")
+}
+handleShuffle()
+}
 return(
   <div className="app">
     <header>
     <h1>Pokemon Memory Game</h1>
     <div className="score">
-      <p>Current score: 0</p>
-      <p>High score: 0</p>
+      <p>Current score: {score}</p>
+      <p>High score: {bestScore}</p>
        </div>
     </header>
     <main>
@@ -69,7 +99,7 @@ return(
         <Card 
         key={pokemon.id}
         pokemon={pokemon}
-        onClick={handleShuffle}
+        onClick={handleCardClick}
         />
       ))}
       </div>
