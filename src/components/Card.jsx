@@ -1,3 +1,4 @@
+import '../styles/card.css'
 function Card({ pokemon, onClick }) {
   return (
     <button type="button" 

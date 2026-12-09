@@ -1,3 +1,4 @@
+import '../styles/gameboard.css'
 import Card from './Card.jsx'
 
 function GameBoard({ cards, isLoading, onCardClick }) {
