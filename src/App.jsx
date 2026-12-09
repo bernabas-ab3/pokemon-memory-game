@@ -36,19 +36,25 @@ function App() {
   const [gameStatus, setGameStatus] = useState('playing')
   const [difficulty, setDifficulty] = useState('Easy')
   const [fetchAttempt, setFetchAttempt] = useState(0)
+
   const cardCount = difficultyLevels[difficulty]
 
   useEffect(() => {
+    const abortController = new AbortController()
+
     async function fetchPokemon() {
       setIsLoading(true)
       setError(null)
       setScore(0)
       setClickedIds([])
       setGameStatus('playing')
+
       try {
         const ids = getRandomIds(cardCount)
         const promises = ids.map(async (id) => {
-          const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`)
+          const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, {
+            signal: abortController.signal,
+          })
           if (!response.ok) {
             throw new Error(`Failed to fetch Pokemon ${id}`)
           }
@@ -69,10 +75,12 @@ function App() {
           setCards([])
         }
       } finally {
-         setIsLoading(false)
+        if (!abortController.signal.aborted) setIsLoading(false)
       }
     }
+
     fetchPokemon()
+    return () => abortController.abort()
   }, [cardCount, fetchAttempt])
 
   function resetRound() {
