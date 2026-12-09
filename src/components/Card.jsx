@@ -1,9 +1,12 @@
-function Card({pokemon, onClick}){
-    return(
-   <div className="card" onClick={() => onClick(pokemon.id)}>
-    <img src={pokemon.image}/>
-    <h3>{pokemon.name}</h3>
-   </div>
-    )
+function Card({ pokemon, onClick }) {
+  return (
+    <button type="button" 
+     className="card" 
+     onClick={() => onClick(pokemon.id)}>
+      <div className="card-inner">
+        <img src={pokemon.image} alt={pokemon.name} />
+      </div>
+    </button>
+  )
 }
 export default Card
