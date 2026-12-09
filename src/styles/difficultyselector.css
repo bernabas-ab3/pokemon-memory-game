@@ -1,0 +1,38 @@
+.difficulty-selector {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.difficulty-selector button {
+  min-width: 110px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 180ms ease;
+}
+
+.difficulty-selector button span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.difficulty-selector button:hover,
+.difficulty-selector button.active {
+  border-color: var(--yellow);
+  background: rgba(255, 209, 102, 0.12);
+  color: var(--yellow);
+  transform: translateY(-2px);
+}
+
+.difficulty-selector button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+  transform: none;
+}
